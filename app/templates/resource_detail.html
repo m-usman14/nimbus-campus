@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ resource.name }} | Nimbus Campus{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-container narrow">
+        <a class="back-link" href="{{ url_for('main.resources') }}">← All resources</a>
+        <div class="detail-grid">
+            <article class="detail-summary">
+                {% if resource.image_url %}<img class="detail-image" src="{{ resource.image_url }}" alt="{{ resource.name }}">{% endif %}
+                <span class="resource-category">{{ resource.category }}</span>
+                <h1>{{ resource.name }}</h1>
+                <p>{{ resource.description or 'University resource available for reservation.' }}</p>
+                <dl><div><dt>Location</dt><dd>{{ resource.location }}</dd></div><div><dt>Capacity</dt><dd>{{ resource.capacity }} people</dd></div></dl>
+            </article>
+
+            {% if resource.is_available %}
+            <form class="booking-form" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h2>Request a booking</h2>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}<div class="alert alert-{{ category }} py-2">{{ message }}</div>{% endfor %}
+                {% endwith %}
+                <label for="booking_date">Date</label>
+                <input id="booking_date" name="booking_date" type="date" min="{{ today }}" required>
+                <div class="time-fields">
+                    <div><label for="start_time">Start</label><input id="start_time" name="start_time" type="time" required></div>
+                    <div><label for="end_time">End</label><input id="end_time" name="end_time" type="time" required></div>
+                </div>
+                <label for="purpose">Purpose</label>
+                <textarea id="purpose" name="purpose" rows="4" minlength="3" required></textarea>
+                <button class="btn btn-primary w-100" type="submit">Submit request</button>
+            </form>
+            {% else %}
+            <div class="booking-form"><h2>Unavailable</h2><p class="auth-intro">This resource is archived and cannot accept bookings.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

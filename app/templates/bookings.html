@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings | Nimbus Campus{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-container">
+        <header class="page-heading">
+            <div><p class="panel-eyebrow">Reservations</p><h1>My bookings</h1></div>
+            <a class="btn btn-primary" href="{{ url_for('main.resources') }}">Browse resources</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+
+        <div class="history-table">
+            <table>
+                <thead><tr><th>Resource</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><strong>{{ booking.resource.name }}</strong><small>{{ booking.purpose }}</small></td>
+                        <td>{{ booking.booking_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
+                        <td><span class="status-badge {{ booking.status|lower }}">{{ booking.status }}</span></td>
+                        <td>{% if booking.status in ('Pending', 'Approved') %}<form method="post" action="{{ url_for('main.cancel_booking', booking_id=booking.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="table-action" type="submit">Cancel</button></form>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-row">You have no booking requests yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

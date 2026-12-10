@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users | Nimbus Campus{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-container">
+        <header class="page-heading"><div><p class="panel-eyebrow">Administration</p><h1>User management</h1></div></header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+
+        <div class="history-table">
+            <table>
+                <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>{{ user.full_name }}</strong><small>{{ user.email }}</small></td>
+                        <td>{{ user.role|title }}</td>
+                        <td><span class="status-badge {{ 'approved' if user.is_active else 'cancelled' }}">{{ 'Active' if user.is_active else 'Disabled' }}</span></td>
+                        <td>
+                            {% if user.id != current_user.id %}
+                            <div class="decision-actions">
+                                <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="user_id" value="{{ user.id }}"><input type="hidden" name="action" value="{{ 'enable' if not user.is_active else 'disable' }}"><button class="table-action" type="submit">{{ 'Enable' if not user.is_active else 'Disable' }}</button></form>
+                                {% for role in ('student','teacher','admin') %}
+                                {% if role != user.role %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="user_id" value="{{ user.id }}"><input type="hidden" name="action" value="{{ role }}"><button class="table-action approve" type="submit">Make {{ role|title }}</button></form>{% endif %}
+                                {% endfor %}
+                            </div>
+                            {% else %}<span class="text-muted">Current account</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}<tr><td colspan="4" class="empty-row">No users found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

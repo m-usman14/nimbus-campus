@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Resources | Nimbus Campus{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-container">
+        <header class="page-heading">
+            <div><p class="panel-eyebrow">Campus facilities</p><h1>Browse resources</h1></div>
+        </header>
+
+        <form class="filter-bar" method="get">
+            <input type="search" name="search" value="{{ request.args.get('search', '') }}" placeholder="Search resource or location">
+            <select name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                <option value="{{ category }}" {% if request.args.get('category') == category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+
+        <div class="resource-card-grid">
+            {% for resource in resources %}
+            <article class="resource-card">
+                {% if resource.image_url %}<img class="resource-card-image" src="{{ resource.image_url }}" alt="{{ resource.name }}">{% endif %}
+                <div class="resource-card-top"><span class="resource-category">{{ resource.category }}</span><span class="availability">Available</span></div>
+                <h2>{{ resource.name }}</h2>
+                <p>{{ resource.description or 'University resource available for reservation.' }}</p>
+                <dl><div><dt>Location</dt><dd>{{ resource.location }}</dd></div><div><dt>Capacity</dt><dd>{{ resource.capacity }}</dd></div></dl>
+                <a class="btn btn-outline-primary w-100" href="{{ url_for('main.resource_detail', resource_id=resource.id) }}">View and book</a>
+            </article>
+            {% else %}
+            <div class="empty-state"><h2>No resources found</h2><p>Try another search or category.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

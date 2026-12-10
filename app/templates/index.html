@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-70">
+            <div class="col-lg-7">
+                <p class="eyebrow">UNIVERSITY RESOURCE MANAGEMENT</p>
+                <h1 class="display-5 fw-bold">Book campus resources with confidence.</h1>
+                <p class="lead text-secondary mt-3 mb-4">
+                    Nimbus Campus gives students and teachers a clear, reliable way to find and reserve university facilities.
+                </p>
+                <a class="btn btn-primary btn-lg" href="{{ url_for('main.login') }}">Open portal</a>
+                <a class="btn btn-outline-primary btn-lg ms-2" href="{{ url_for('main.register') }}">Create account</a>
+            </div>
+            <div class="col-lg-5 mt-5 mt-lg-0">
+                <div class="status-panel">
+                    <div class="status-line">
+                        <span class="status-dot"></span>
+                        <span>Platform ready</span>
+                    </div>
+                    <div class="status-metric">
+                        <strong>Day 1</strong>
+                        <span>Foundation complete</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

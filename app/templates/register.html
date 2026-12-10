@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Register | Nimbus Campus{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-panel">
+        <p class="panel-eyebrow">Create account</p>
+        <h1>Join Nimbus Campus</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} py-2">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('main.register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="full_name">Full name</label>
+            <input id="full_name" name="full_name" type="text" autocomplete="name" required>
+
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+
+            <label for="role">Account type</label>
+            <select id="role" name="role" required>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+            </select>
+
+            <button class="btn btn-primary w-100" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{{ url_for('main.login') }}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}

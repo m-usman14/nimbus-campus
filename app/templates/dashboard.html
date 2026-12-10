@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}{{ role }} Dashboard | Nimbus Campus{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    <aside class="sidebar" id="dashboardSidebar">
+        <div class="sidebar-brand">
+            <span class="brand-mark">NC</span>
+            <span>Nimbus Campus</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Dashboard navigation">
+            <a class="active" href="{{ url_for('main.dashboard') }}"><span>Overview</span></a>
+            <a href="{{ url_for('main.resources') }}"><span>Resources</span></a>
+            <a href="{{ url_for('main.my_bookings') }}"><span>Bookings</span></a>
+            {% if role == 'Admin' %}
+            <a href="{{ url_for('main.admin_resources') }}"><span>Resources</span></a>
+            <a href="{{ url_for('main.admin_users') }}"><span>Users</span></a>
+            {% endif %}
+        </nav>
+        <form method="post" action="{{ url_for('main.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="sidebar-signout">Sign out</button></form>
+    </aside>
+
+    <section class="dashboard-main">
+        <header class="dashboard-header">
+            <button class="menu-button" type="button" aria-controls="dashboardSidebar" aria-expanded="false" id="menuButton">Menu</button>
+            <div>
+                <p class="dashboard-eyebrow">{{ role_label }}</p>
+                <h1>Good morning, {{ role }}</h1>
+            </div>
+            <div class="profile-chip">
+                <span class="profile-avatar">{{ role[0] }}</span>
+                <span>{{ role }} account</span>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <section class="metric-grid" aria-label="Dashboard summary">
+                <article class="metric-panel">
+                    <span class="metric-label">Active bookings</span>
+                    <strong>{{ active_count }}</strong>
+                    <small>{{ pending_count }} awaiting approval</small>
+                </article>
+                <article class="metric-panel">
+                    <span class="metric-label">Available resources</span>
+                    <strong>{{ resource_count }}</strong>
+                    <small>Available campus resources</small>
+                </article>
+                <article class="metric-panel">
+                    <span class="metric-label">This month</span>
+                    <strong>{{ active_count }}</strong>
+                    <small>Current reservation activity</small>
+                </article>
+            </section>
+
+            <section class="dashboard-grid">
+                <article class="content-panel bookings-panel" id="bookings">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="panel-eyebrow">Reservations</p>
+                            <h2>Upcoming bookings</h2>
+                        </div>
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('main.resources') }}">New booking</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="booking-table">
+                            <thead>
+                                <tr><th>Resource</th><th>Date</th><th>Time</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in dashboard_bookings %}
+                                <tr><td><strong>{{ booking.resource.name }}</strong><small>{{ booking.resource.location }}</small></td><td>{{ booking.booking_date.strftime('%d %b') }}</td><td>{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td><td><span class="status-badge {{ booking.status|lower }}">{{ booking.status }}</span></td></tr>
+                                {% else %}
+                                <tr><td colspan="4">No upcoming bookings.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="content-panel resources-panel" id="resources">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="panel-eyebrow">Campus facilities</p>
+                            <h2>Popular resources</h2>
+                        </div>
+                    </div>
+                    <div class="resource-list">
+                        {% for resource in dashboard_resources %}
+                        <a class="resource-row" href="{{ url_for('main.resource_detail', resource_id=resource.id) }}">
+                            <span class="resource-icon">{{ resource.name[:2]|upper }}</span>
+                            <span><strong>{{ resource.name }}</strong><small>{{ resource.capacity }} seats · {{ resource.category }}</small></span>
+                            <span class="availability">Available</span>
+                        </a>
+                        {% else %}
+                        <div class="empty-row">No resources available.</div>
+                        {% endfor %}
+                    </div>
+                </article>
+            </section>
+        </div>
+    </section>
+</div>
+{% endblock %}

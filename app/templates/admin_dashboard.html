@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Administration | Nimbus Campus{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-container">
+        <header class="page-heading"><div><p class="panel-eyebrow">Administration</p><h1>Booking requests</h1></div><div class="decision-actions"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.admin_resources') }}">Resources</a><a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.admin_users') }}">Users</a></div></header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+
+        <div class="metric-grid admin-metrics">
+            <article class="metric-panel"><span class="metric-label">Registered users</span><strong>{{ user_count }}</strong></article>
+            <article class="metric-panel"><span class="metric-label">Resources</span><strong>{{ resource_count }}</strong></article>
+            <article class="metric-panel"><span class="metric-label">Total requests</span><strong>{{ bookings|length }}</strong></article>
+        </div>
+
+        <div class="history-table">
+            <table>
+                <thead><tr><th>Requester</th><th>Resource</th><th>Schedule</th><th>Status</th><th>Decision</th></tr></thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><strong>{{ booking.user.full_name }}</strong><small>{{ booking.purpose }}</small></td>
+                        <td>{{ booking.resource.name }}</td>
+                        <td>{{ booking.booking_date.strftime('%d %b') }} · {{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
+                        <td><span class="status-badge {{ booking.status|lower }}">{{ booking.status }}</span></td>
+                        <td>
+                            {% if booking.status == 'Pending' %}
+                            <div class="decision-actions">
+                                <form method="post" action="{{ url_for('main.decide_booking', booking_id=booking.id, action='approve') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="table-action approve" type="submit">Approve</button></form>
+                                <form method="post" action="{{ url_for('main.decide_booking', booking_id=booking.id, action='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="table-action reject" type="submit">Reject</button></form>
+                            </div>
+                            {% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-row">No booking requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
