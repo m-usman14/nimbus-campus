@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Nimbus Campus
 
 A university resource booking platform built with Flask, SQLAlchemy, Flask-Login, Azure SQL, Azure Blob Storage, and GitHub Actions.
@@ -129,3 +130,7 @@ The local database is SQLite and is stored under the Flask instance directory. P
 - `tests/`: automated tests
 - `docs/`: testing, architecture, governance, cost, and demonstration documents
 - `config.py`: environment configuration
+=======
+# nimbus-campus
+Cloud-Based University Resource Booking and Management System
+>>>>>>> f7a4b6d729c7c20984d8cbce662f22f28006dff0
