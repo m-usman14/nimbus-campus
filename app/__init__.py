@@ -35,6 +35,9 @@ def create_app(config_object=None):
     from app.services.telemetry import configure_telemetry
     configure_telemetry(app)
 
+    from app.services.storage_service import signed_image_url
+    app.jinja_env.filters["blob_src"] = signed_image_url
+
     from app.models import Booking, Resource, User
 
     @login_manager.user_loader

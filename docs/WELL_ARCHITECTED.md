@@ -1,57 +1,79 @@
-# Azure Well-Architected Assessment
+# Nimbus Campus: Well-Architected Self-Assessment
+
+Scope: the deployed system in resource group `nimbus_campus_rg` (App Service B1 Linux, Azure SQL serverless, Blob Storage, Application Insights with a Log Analytics workspace, GitHub Actions). Five pillars are assessed. Each has the current state, the main gap, and the trade-off we accepted.
 
 ## Cost Optimization
 
-- Use Azure App Service F1 for a local demonstration if available and suitable.
-- Use Azure SQL Database serverless with auto-pause for a low-cost student project.
-- Use a single-resource Blob Storage account and lifecycle rules for unused resources.
-- Apply an $80 project budget to the resource group and alerts at 50%, 75%, and 90%.
-- Delete unused App Service slots, databases, storage accounts, and test resources after defense.
+Current state
+- Azure SQL uses the serverless tier (`GP_S_Gen5_1`, minimum 0.5 vCore, auto-pause after 60 minutes), so compute is not billed while the database is paused.
+- One resource group, so everything can be deleted together after the defense.
+- A US$80 monthly budget with email alerts at 50%, 75% and 90%.
+- Blob Storage is Standard LRS, the cheapest redundancy option.
 
-Trade-off: serverless and free tiers may add cold-start latency or impose feature limits.
+Gap
+- Serverless compute is the largest variable cost. At list price (East Asia) it is about US$0.78 per vCore-hour, so an awake database at the 0.5 vCore minimum costs about US$0.39 per hour. Every app restart runs `db upgrade`, which wakes the database. See `COST_SUMMARY.md`.
+
+Trade-off
+- We chose B1 instead of the free F1 tier. F1 has a daily CPU quota and no Always On, which risks a cold or throttled site during the live demo. B1 costs about US$14.60 per month if left running, and we accept that for demo reliability.
 
 ## Security
 
-- Store secrets as App Service environment variables or GitHub encrypted secrets.
-- Never commit database strings, storage keys, publish profiles, or Application Insights keys.
-- Hash passwords with Werkzeug password hashing.
-- Restrict public registration to student and teacher roles.
-- Protect POST operations with CSRF tokens.
-- Restrict actions with Flask-Login and server-side role checks.
-- Prefer Azure managed identity and least-privilege access where supported.
+Current state
+- Passwords are hashed, CSRF protection is on for form posts, and role checks run on the server.
+- The Blob container is private (`allowBlobPublicAccess: false`). Images are served with a one-hour read-only SAS token generated at page render time, so links never expire in the database and are never permanent.
+- The web app is HTTPS only, the database connection uses TLS (`Encrypt=yes`), and the CI/CD secrets live in GitHub encrypted secrets.
+- `SECRET_KEY` is a random value per deployment, not derived from resource names.
 
-Trade-off: managed identity and private networking add setup complexity for a small student application.
+Gaps
+- The SQL firewall rule `AllowAzureServices` (0.0.0.0) lets any Azure-hosted service reach the SQL endpoint, so the SQL login and password are the real protection.
+- The application connects with the SQL admin login, not a least-privilege database user.
+- Secrets sit in App Service settings instead of Key Vault, and the publish profile uses basic authentication.
+
+Trade-off
+- Private endpoints, managed identity and Key Vault would close these gaps but add cost and setup time that the student budget and timeline do not justify. The accepted risk is documented here and mitigated by a strong SQL password.
 
 ## Reliability
 
-- Health endpoint supports App Service monitoring.
-- Migrations provide repeatable database upgrades.
-- Pending/approved booking overlap checks prevent conflicting reservations.
-- Database constraints reject invalid booking intervals.
-- Application Insights records request and application errors.
-- Backup and restore settings must be selected according to the Azure SQL tier.
+Current state
+- `/health` gives App Service and the demo a liveness check.
+- Alembic migrations make schema changes repeatable, and the startup script applies them before the app serves traffic.
+- Booking overlap checks and database constraints protect data integrity.
+- Azure SQL automated backups with point-in-time restore are a platform default, and we did not change the retention.
 
-Trade-off: serverless auto-pause may delay the first database request.
+Gaps
+- A single B1 instance and no staging slot, so a bad deployment briefly affects users and a failed instance means downtime.
+- Resources are in East Asia only, with no failover region.
+
+Trade-off
+- Serverless auto-pause means the first request after idle time can be slow while the database resumes. We accept that latency in exchange for not paying for idle compute.
 
 ## Operational Excellence
 
-- GitHub Actions runs tests before deployment.
-- Health and request logging support basic diagnostics.
-- Alembic migrations provide repeatable database changes.
-- App Service and Azure logs provide deployment and runtime evidence.
-- After deployment, the team should verify `/health`, migration logs, login, bookings, resource uploads, and dashboard behavior.
+Current state
+- GitHub Actions runs the test suite on every push to `main` and deploys only if the tests pass.
+- Infrastructure is defined in `infrastructure/main.bicep`, so the environment can be rebuilt from the repository.
+- Application Insights (via the Azure Monitor OpenTelemetry distro) collects requests, failures, SQL dependencies, exceptions, logs and Live Metrics for the telemetry walkthrough.
 
-Trade-off: the repository does not yet contain live alert rules or an on-call/runbook automation system.
+Gaps
+- No alert rules on failures or response time, and no deployment slot for safe rollbacks.
+- The Bicep file is deployed by hand from Cloud Shell, not by the pipeline.
+
+Trade-off
+- We kept infrastructure deployment manual to avoid giving the pipeline subscription-level permissions. Application deployment is fully automated.
 
 ## Performance Efficiency
 
-- SQLAlchemy query indices cover booking resource/date/status operations.
-- Blob storage separates image objects from relational data.
-- Gunicorn runs with bounded worker count and timeout.
-- SQL serverless should scale capacity based on workload while minimizing idle cost.
+Current state
+- Two Gunicorn workers with a request timeout, indexed booking queries, and images served from Blob Storage instead of the database.
+- Serverless SQL scales between 0.5 and 1 vCore with load.
 
-Trade-off: two workers and process-local in-memory locks do not replace Azure SQL concurrency controls; live load testing is required.
+Gaps
+- No load test has been run, so capacity under many simultaneous users is unmeasured.
+- Booking conflict checks rely on database constraints and queries, not on process memory, which is the correct choice with two workers, but it has not been stress tested.
 
-## Operational cost caveats
+Trade-off
+- A 1 vCore serverless cap and a B1 plan keep cost low and are enough for a class-sized user base, but they would need to scale up for a real campus rollout.
 
-Current Azure pricing, region availability, and student credit terms can change. Verify all SKUs and final cost estimates in the Azure Portal immediately before provisioning.
+## Review notes
+
+Prices and limits change. Re-check SKUs and cost in the Azure portal before relying on any figure here.

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Nimbus Campus
 
 A university resource booking platform built with Flask, SQLAlchemy, Flask-Login, Azure SQL, Azure Blob Storage, and GitHub Actions.
@@ -76,14 +75,13 @@ Pushes to `main` run tests and deploy through `.github/workflows/deploy.yml`. Az
 Requirements:
 
 - Python 3.12
-- Windows PowerShell
-- The project virtual environment in `C:\Users\muham\Desktop\nimbs\.venv312`
+- A terminal (PowerShell, bash or zsh)
+- A virtual environment (for example `python -m venv .venv`, then activate it)
 
 Start the application:
 
-```powershell
-Set-Location C:\Users\muham\Desktop\nimbs\NimbusCampus
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe run.py
+```bash
+python run.py
 ```
 
 Open:
@@ -93,28 +91,28 @@ Open:
 
 Run tests:
 
-```powershell
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe -m pytest -q
+```bash
+python -m pytest -q
 ```
 
 Initialize database migrations:
 
-```powershell
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe -m flask --app run.py db init
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe -m flask --app run.py db migrate -m "Initial Nimbus Campus schema"
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe -m flask --app run.py db upgrade
+```bash
+python -m flask --app run.py db init
+python -m flask --app run.py db migrate -m "Initial Nimbus Campus schema"
+python -m flask --app run.py db upgrade
 ```
 
 Add sample resources for local development:
 
-```powershell
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe -m flask --app run.py seed-resources
+```bash
+python -m flask --app run.py seed-resources
 ```
 
 Create the first administrator (this command will not be available through public registration):
 
-```powershell
-& C:\Users\muham\Desktop\nimbs\.venv312\Scripts\python.exe -m flask --app run.py init-admin
+```bash
+python -m flask --app run.py init-admin
 ```
 
 The local database is SQLite and is stored under the Flask instance directory. Public registration creates only student or teacher accounts. Azure SQL and production settings are configured through environment variables.
@@ -130,7 +128,3 @@ The local database is SQLite and is stored under the Flask instance directory. P
 - `tests/`: automated tests
 - `docs/`: testing, architecture, governance, cost, and demonstration documents
 - `config.py`: environment configuration
-=======
-# nimbus-campus
-Cloud-Based University Resource Booking and Management System
->>>>>>> f7a4b6d729c7c20984d8cbce662f22f28006dff0

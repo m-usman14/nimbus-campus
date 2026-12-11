@@ -31,7 +31,7 @@
                         <tr>
                             <td><strong>{{ resource.name }}</strong><small>{{ resource.category }}</small></td>
                             <td>
-                                {% if resource.image_url %}<img class="admin-resource-image" src="{{ resource.image_url }}" alt="">{% endif %}
+                                {% if resource.image_url %}<img class="admin-resource-image" src="{{ resource.image_url|blob_src }}" alt="">{% endif %}
                                 {{ resource.location }} · {{ resource.capacity }} seats
                             </td>
                             <td><span class="status-badge {{ 'approved' if resource.is_available else 'cancelled' }}">{{ 'Available' if resource.is_available else 'Archived' }}</span></td>

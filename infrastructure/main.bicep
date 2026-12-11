@@ -28,6 +28,10 @@ param databaseName string = 'nimbuscampus'
 ])
 param appServiceSku string = 'B1'
 
+@description('Flask SECRET_KEY. A new random value is generated per deployment unless supplied.')
+@secure()
+param flaskSecretKey string = newGuid()
+
 var appServicePlanName = '${appName}-plan'
 var appServiceTier = appServiceSku == 'F1' ? 'Free' : 'Basic'
 var workspaceName = '${appName}-logs'
@@ -144,7 +148,8 @@ resource appSettings 'Microsoft.Web/sites/config@2023-12-01' = {
   name: 'appsettings'
   properties: {
     APP_ENV: 'production'
-    SECRET_KEY: uniqueString(resourceGroup().id, appName)
+    SCM_DO_BUILD_DURING_DEPLOYMENT: 'true'
+    SECRET_KEY: flaskSecretKey
     DATABASE_URL: 'mssql+pyodbc://${sqlAdminLogin}:${sqlAdminPassword}@${sqlServerName}${environment().suffixes.sqlServerHostname}:1433/${databaseName}?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes&TrustServerCertificate=no&Connection+Timeout=30'
     AZURE_STORAGE_CONNECTION_STRING: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
     AZURE_STORAGE_CONTAINER: 'nimbus-resources'

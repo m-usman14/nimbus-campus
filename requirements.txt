@@ -11,4 +11,6 @@ pyodbc==5.5.0
 azure-storage-blob==12.31.1
 azure-identity==1.27.1
 gunicorn==27.0.1
-opencensus-ext-azure==1.1.15
+azure-monitor-opentelemetry==1.8.12
+opentelemetry-instrumentation-flask==0.66b3
+opentelemetry-instrumentation-sqlalchemy==0.66b3

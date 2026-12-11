@@ -33,4 +33,4 @@ flowchart LR
 
 ## Notes
 
-The Mermaid diagram is the source for the semester architecture deliverable. Icons and a final visual export can be created in Draw.io or Azure Architecture Center tools after Azure resources are provisioned.
+The visual deliverable is `docs/architecture.svg`, drawn with Azure icons. The Mermaid diagram above is a text version of the same design. Telemetry uses the Azure Monitor OpenTelemetry distro, which sends requests, SQL dependencies, exceptions, logs and Live Metrics to Application Insights.

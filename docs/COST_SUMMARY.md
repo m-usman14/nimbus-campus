@@ -2,28 +2,39 @@
 
 ## Allocations
 
-- Total Azure Student credit: $100
-- Nimbus Campus project budget: $80
-- Reserved resource group: one dedicated group
-- Spending alert thresholds: 50%, 75%, and 90%
+- Azure for Students credit: US$100
+- Project budget: US$80 per month, alerts at 50% (US$40), 75% (US$60) and 90% (US$72)
+- Scope: the budget is set at billing-account scope, alert emails go to the account owner
+- All resources are in one resource group: `nimbus_campus_rg`
 
-## Planned resources
+## Deployed resources and list prices (East Asia, retail price API, 2026-12-11)
 
-| Resource | Recommended starting tier | Cost-control decision |
-|---|---|---|
-| App Service | F1 if available; otherwise low-cost B1 | Stop or delete after demonstration |
-| Azure SQL | Serverless with auto-pause | Small max vCore, short pause, limited storage |
-| Blob Storage | Standard LRS | Single container, delete test uploads |
-| Application Insights | Workspace-connected basic usage | Disable or reduce test telemetry, set retention |
+| Resource | Deployed SKU | List price | Monthly estimate |
+|---|---|---|---|
+| App Service plan | B1 Linux | US$0.02 per hour | about US$14.60 if left running 24/7 |
+| Azure SQL Database | Serverless `GP_S_Gen5_1`, 0.5 to 1 vCore, auto-pause 60 min | US$0.777 per vCore-hour compute, US$0.1725 per GB-month storage | depends on awake hours, see below |
+| Storage account | Standard LRS, hot tier | about US$0.022 to 0.024 per GB-month | under US$0.10 for a few hundred MB |
+| Application Insights and Log Analytics | Workspace-based | pay per GB ingested | not priced here, verify in the portal |
+
+## What drives the bill
+
+The database is the cost driver. While awake at the 0.5 vCore minimum it costs about US$0.39 per hour. It is billed only while awake, and it pauses after 60 minutes without connections. The app wakes it on every restart, because the startup script runs database migrations.
+
+| Database awake per day | Database per 30 days | Plus B1 24/7 | Against the US$80 budget |
+|---|---|---|---|
+| 2 hours | about US$23 | about US$38 | inside |
+| 4 hours | about US$47 | about US$62 | inside |
+| 8 hours | about US$93 | about US$108 | over |
+
+These figures are estimates from list prices, not invoices. Compute above 0.5 vCore under load costs more.
+
+## Actual spend
+
+No cost rows were returned by the Azure consumption API on 2026-12-11, a few hours after deployment. Cost data can lag by up to a day. Before submission, open Cost Management for `nimbus_campus_rg`, and paste the real figures and a screenshot into this section.
 
 ## Cost rules
 
-1. Create resources only in one dedicated resource group.
-2. Configure Azure cost alerts before running workloads.
-3. Delete the resource group after the defense if the project no longer needs hosting.
-4. Do not assume free, F1, or serverless availability in every subscription or region.
-5. Recalculate actual cost from the Azure pricing calculator and Azure Cost Management before provisioning.
-
-## Not claimed
-
-This document is a planning summary, not evidence of a deployed invoice or configured Azure budget. Actual values must be entered from the Azure Portal.
+1. Keep all resources in the single project resource group.
+2. Avoid unnecessary restarts and idle sessions, because each one can wake the database for at least an hour.
+3. Stop the web app between demos and delete the resource group after the defense.
+4. Check Cost Management weekly and react to the 50% alert.

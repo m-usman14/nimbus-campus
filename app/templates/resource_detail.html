@@ -7,7 +7,7 @@
         <a class="back-link" href="{{ url_for('main.resources') }}">← All resources</a>
         <div class="detail-grid">
             <article class="detail-summary">
-                {% if resource.image_url %}<img class="detail-image" src="{{ resource.image_url }}" alt="{{ resource.name }}">{% endif %}
+                {% if resource.image_url %}<img class="detail-image" src="{{ resource.image_url|blob_src }}" alt="{{ resource.name }}">{% endif %}
                 <span class="resource-category">{{ resource.category }}</span>
                 <h1>{{ resource.name }}</h1>
                 <p>{{ resource.description or 'University resource available for reservation.' }}</p>
