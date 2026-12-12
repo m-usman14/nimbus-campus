@@ -2,6 +2,8 @@ from datetime import date, datetime
 from contextlib import contextmanager
 from threading import Lock
 
+from sqlalchemy import true
+
 from app.extensions import db
 from app.models import Booking, Resource
 
@@ -46,7 +48,7 @@ def parse_booking_request(resource_id, booking_date, start_time, end_time, purpo
 
     resource = db.session.execute(
         db.select(Resource)
-        .where(Resource.id == resource_id, Resource.is_available.is_(True))
+        .where(Resource.id == resource_id, Resource.is_available == true())
         .with_for_update()
     ).scalar_one_or_none()
     if resource is None:

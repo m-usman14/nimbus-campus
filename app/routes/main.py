@@ -2,6 +2,7 @@ from functools import wraps
 
 from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy import true
 
 from app.extensions import db
 from app.models import Booking, Resource, User
@@ -133,9 +134,9 @@ def student_dashboard():
             Booking.status == "Pending",
         )
     )
-    resource_count = db.session.scalar(db.select(db.func.count(Resource.id)).where(Resource.is_available.is_(True)))
+    resource_count = db.session.scalar(db.select(db.func.count(Resource.id)).where(Resource.is_available == true()))
     dashboard_resources = db.session.execute(
-        db.select(Resource).where(Resource.is_available.is_(True)).order_by(Resource.name).limit(5)
+        db.select(Resource).where(Resource.is_available == true()).order_by(Resource.name).limit(5)
     ).scalars().all()
     upcoming = db.session.execute(
         db.select(Booking).where(
@@ -165,9 +166,9 @@ def teacher_dashboard():
             Booking.status == "Pending",
         )
     )
-    resource_count = db.session.scalar(db.select(db.func.count(Resource.id)).where(Resource.is_available.is_(True)))
+    resource_count = db.session.scalar(db.select(db.func.count(Resource.id)).where(Resource.is_available == true()))
     dashboard_resources = db.session.execute(
-        db.select(Resource).where(Resource.is_available.is_(True)).order_by(Resource.name).limit(5)
+        db.select(Resource).where(Resource.is_available == true()).order_by(Resource.name).limit(5)
     ).scalars().all()
     upcoming = db.session.execute(
         db.select(Booking).where(
@@ -203,7 +204,7 @@ def resources():
     search = request.args.get("search", "").strip()
     category = request.args.get("category", "").strip()
 
-    statement = db.select(Resource).where(Resource.is_available.is_(True))
+    statement = db.select(Resource).where(Resource.is_available == true())
     if search:
         statement = statement.where(
             db.or_(
