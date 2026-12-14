@@ -30,7 +30,26 @@ These figures are estimates from list prices, not invoices. Compute above 0.5 vC
 
 ## Actual spend
 
-No cost rows were returned by the Azure consumption API on 2026-12-11, a few hours after deployment. Cost data can lag by up to a day. Before submission, open Cost Management for `nimbus_campus_rg`, and paste the real figures and a screenshot into this section.
+Source: Azure portal, Cost Management, Cost analysis, Resources view, subscription Azure for Students, December 2026 (read on 2026-12-14, about 3.5 days after deployment).
+
+| Resource | Type | Cost to date (USD) |
+|---|---|---|
+| Azure SQL server and database | SQL server | 4.47 |
+| App Service plan (B1) | App Service plan | 1.23 |
+| Storage account | Storage account | under 0.01 |
+| Log Analytics workspace | Log Analytics | 0.00 |
+| Web app | App Service web app | 0.00 |
+| **Total** | | **5.69** |
+
+Average since deployment: about US$1.60 per day (US$5.69 over about 3.5 days). The daily average shown by the portal tile is not used here because it did not match the table.
+
+Reading the numbers:
+
+- The database is 79% of the bill, which matches the cost driver described above. At about US$0.39 per awake hour, US$4.47 equals roughly 11 to 12 awake hours so far.
+- The App Service plan is the second cost and is flat, because the plan is billed while it exists.
+- Application Insights data is stored in the Log Analytics workspace, and it has cost nothing yet at this ingestion volume.
+- Projection at the current pace, as an estimate and not an invoice: about US$45 to US$50 over 30 days, which is inside the US$80 budget and below the 75% alert level (US$60). Heavy demo days with long awake periods will raise it.
+- Cost data can lag by up to a day, so the figures above may be slightly lower than true usage.
 
 ## Cost rules
 
